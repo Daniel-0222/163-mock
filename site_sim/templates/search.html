@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}{{ query }} - 搜索结果 - 网易{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="container search-page">
+
+    <!-- Large Search Bar -->
+    <div class="search-bar-big">
+      <form action="{{ url_for('search') }}" method="get" style="display: flex; width: 100%;">
+        <input type="text" name="q" placeholder="请输入关键词搜索" value="{{ query }}">
+        <button type="submit">搜索</button>
+      </form>
+    </div>
+
+    <!-- Search Info -->
+    {% if query %}
+    <div class="search-info">
+      为您找到与 "<span class="keyword">{{ query }}</span>" 相关的结果约 <strong>{{ results | length }}</strong> 条
+    </div>
+    {% endif %}
+
+    <!-- Search Results -->
+    <div class="search-results">
+      {% if results %}
+        {% for result in results %}
+        <div class="news-card">
+          {% if result.image %}
+          <div class="news-thumb">
+            <a href="{{ url_for('article_detail', article_id=result.id) }}">
+              <img src="{{ result.image }}" alt="{{ result.title }}">
+            </a>
+          </div>
+          {% endif %}
+          <div class="news-info">
+            <h3>
+              <a href="{{ url_for('article_detail', article_id=result.id) }}">{{ result.title_highlighted | safe }}</a>
+            </h3>
+            <p class="news-summary">{{ result.summary_highlighted | safe }}</p>
+            <div class="news-meta">
+              <span class="source">{{ result.source }}</span>
+              <span class="time">{{ result.time }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <!-- Pagination -->
+        <div class="pagination">
+          {% if page > 1 %}
+          <a href="{{ url_for('search', q=query, page=page-1) }}">&laquo; 上一页</a>
+          {% else %}
+          <span class="disabled">&laquo; 上一页</span>
+          {% endif %}
+
+          {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+            <span class="active">{{ p }}</span>
+            {% else %}
+            <a href="{{ url_for('search', q=query, page=p) }}">{{ p }}</a>
+            {% endif %}
+          {% endfor %}
+
+          {% if page < total_pages %}
+          <a href="{{ url_for('search', q=query, page=page+1) }}">下一页 &raquo;</a>
+          {% else %}
+          <span class="disabled">下一页 &raquo;</span>
+          {% endif %}
+        </div>
+
+      {% else %}
+        {% if query %}
+        <div style="text-align: center; padding: 60px 0; background: #fff; border-radius: 4px;">
+          <div style="font-size: 48px; color: #ddd; margin-bottom: 16px;">&#128269;</div>
+          <p style="font-size: 16px; color: #999; margin-bottom: 8px;">未找到与 "<span class="text-red">{{ query }}</span>" 相关的结果</p>
+          <p style="font-size: 13px; color: #bbb;">请尝试其他关键词或减少筛选条件</p>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px 0; background: #fff; border-radius: 4px;">
+          <div style="font-size: 48px; color: #ddd; margin-bottom: 16px;">&#128269;</div>
+          <p style="font-size: 16px; color: #999;">请输入关键词进行搜索</p>
+        </div>
+        {% endif %}
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

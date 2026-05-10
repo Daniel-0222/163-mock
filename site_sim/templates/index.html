@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}网易 - 新闻 体育 娱乐 财经 科技{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="container">
+    <div class="main-content">
+
+      <!-- ====== LEFT CONTENT ====== -->
+      <div class="content-left">
+
+        <!-- Featured Carousel -->
+        <div class="carousel" id="heroCarousel">
+          <div class="carousel-inner">
+            {% for item in featured_articles %}
+            <div class="carousel-item {% if loop.first %}active{% endif %}">
+              <a href="{{ url_for('article_detail', article_id=item.id) }}">
+                <img src="{{ item.image }}" alt="{{ item.title }}">
+                <div class="carousel-caption">
+                  <h3>{{ item.title }}</h3>
+                  <p>{{ item.summary }}</p>
+                </div>
+              </a>
+            </div>
+            {% endfor %}
+          </div>
+          <button class="carousel-arrow prev" onclick="carouselPrev()">&#10094;</button>
+          <button class="carousel-arrow next" onclick="carouselNext()">&#10095;</button>
+          <div class="carousel-dots">
+            {% for item in featured_articles %}
+            <button class="carousel-dot {% if loop.first %}active{% endif %}" onclick="carouselGoTo({{ loop.index0 }})"></button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Headlines Section -->
+        <div class="news-list">
+          <div class="section-header">
+            <span class="section-title">今日要闻</span>
+            <a href="{{ url_for('section', name='news') }}" class="section-more">更多 &raquo;</a>
+          </div>
+          {% if headlines %}
+          <!-- Top headline -->
+          <div style="padding: 14px 0; border-bottom: 1px solid #f0f0f0;">
+            <a href="{{ url_for('article_detail', article_id=headlines[0].id) }}" style="font-size: 20px; font-weight: 700; color: #222; line-height: 1.5;">
+              {{ headlines[0].title }}
+            </a>
+          </div>
+          <!-- Smaller headlines -->
+          {% for h in headlines[1:] %}
+          <div class="news-list-item">
+            <span class="rank {% if loop.index <= 3 %}top-{{ loop.index }}{% endif %}">{{ loop.index }}</span>
+            <a href="{{ url_for('article_detail', article_id=h.id) }}">{{ h.title }}</a>
+          </div>
+          {% endfor %}
+          {% endif %}
+        </div>
+
+        <!-- Image News Cards Row -->
+        <div class="headlines-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 20px;">
+          {% for card in image_news[:3] %}
+          <div class="photo-card">
+            <a href="{{ url_for('article_detail', article_id=card.id) }}">
+              <img src="{{ card.image }}" alt="{{ card.title }}">
+              <div class="photo-caption">{{ card.title }}</div>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- News Feed -->
+        <div class="section-header" style="margin-top: 20px;">
+          <span class="section-title">新闻推荐</span>
+          <a href="{{ url_for('section', name='news') }}" class="section-more">更多 &raquo;</a>
+        </div>
+
+        {% for article in articles %}
+        <div class="news-card">
+          {% if article.image %}
+          <div class="news-thumb">
+            <a href="{{ url_for('article_detail', article_id=article.id) }}">
+              <img src="{{ article.image }}" alt="{{ article.title }}">
+            </a>
+          </div>
+          {% endif %}
+          <div class="news-info">
+            <h3><a href="{{ url_for('article_detail', article_id=article.id) }}">{{ article.title }}</a></h3>
+            <p class="news-summary">{{ article.summary }}</p>
+            <div class="news-meta">
+              <span class="source">{{ article.source }}</span>
+              <span class="time">{{ article.time }}</span>
+              {% if article.comment_count %}
+              <a href="{{ url_for('article_detail', article_id=article.id) }}#comments" class="comments">{{ article.comment_count }} 跟贴</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <!-- Load More -->
+        <div class="load-more">
+          <button onclick="loadMore()">加载更多</button>
+        </div>
+
+      </div>
+
+      <!-- ====== RIGHT SIDEBAR ====== -->
+      <div class="sidebar">
+
+        <!-- 每日辟谣 -->
+        <div class="sidebar-block">
+          <div class="block-header">
+            <h4><span class="text-red">每日辟谣</span></h4>
+            <a href="#" class="more-link">更多 &raquo;</a>
+          </div>
+          <div class="block-body">
+            <ul class="sidebar-hot-list">
+              {% for item in rumor_busters %}
+              <li><a href="{{ url_for('article_detail', article_id=item.id) }}">{{ item.title }}</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <!-- 热门文章 -->
+        <div class="sidebar-block">
+          <div class="block-header">
+            <h4>热门文章</h4>
+            <a href="#" class="more-link">换一换</a>
+          </div>
+          <div class="block-body">
+            <ul class="sidebar-hot-list">
+              {% for item in trending %}
+              <li>
+                <a href="{{ url_for('article_detail', article_id=item.id) }}">
+                  {% if loop.index <= 3 %}<span class="badge badge-red">{{ loop.index }}</span>{% else %}<span class="badge badge-gray">{{ loop.index }}</span>{% endif %}
+                  {{ item.title }}
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <!-- 网易公开课 -->
+        <div class="sidebar-block">
+          <div class="block-header">
+            <h4>网易公开课</h4>
+            <a href="#" class="more-link">更多 &raquo;</a>
+          </div>
+          <div class="block-body">
+            <ul class="sidebar-hot-list">
+              {% for item in courses %}
+              <li><a href="#">{{ item.title }}</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <!-- 天气 / 广告位 -->
+        <div class="sidebar-ad">
+          <div style="background: linear-gradient(135deg, #667eea, #764ba2); height: 120px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px;">
+            网易严选 精品好物
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}网易{% endblock %} - 163.com</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- ====== TOP BAR (black) ====== -->
+  <div class="top-bar">
+    <div class="container">
+      <div class="top-bar-left">
+        <a href="{{ url_for('index') }}">网易首页</a>
+        <span class="separator">|</span>
+        <a href="#">应用</a>
+        <span class="separator">|</span>
+        <a href="#">无障碍浏览</a>
+      </div>
+      <div class="top-bar-right">
+        <a href="#">公开课</a>
+        <span class="separator">|</span>
+        <a href="#">严选</a>
+        <span class="separator">|</span>
+        <a href="#">登录</a>
+        <span class="separator">|</span>
+        <a href="#">注册免费邮箱</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== HEADER / LOGO ====== -->
+  <div class="header">
+    <div class="container">
+      <a href="{{ url_for('index') }}" class="logo">
+        <span class="logo-text">网易</span>
+        <span class="logo-subtitle">NETEASE</span>
+      </a>
+      <form class="header-search" action="{{ url_for('search') }}" method="get">
+        <input type="text" name="q" placeholder="请输入关键词" value="{{ request.args.get('q', '') }}">
+        <button type="submit">搜索</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====== MAIN NAVIGATION ====== -->
+  <nav class="main-nav">
+    <div class="container">
+      <ul>
+        <li><a href="{{ url_for('index') }}" class="{% if active_nav == 'home' %}active{% endif %}">首页</a></li>
+        <li><a href="{{ url_for('section', name='news') }}" class="{% if active_nav == 'news' %}active{% endif %}">新闻</a></li>
+        <li><a href="{{ url_for('section', name='sports') }}" class="{% if active_nav == 'sports' %}active{% endif %}">体育</a></li>
+        <li><a href="{{ url_for('section', name='lottery') }}" class="{% if active_nav == 'lottery' %}active{% endif %}">彩票</a></li>
+        <li><a href="{{ url_for('section', name='finance') }}" class="{% if active_nav == 'finance' %}active{% endif %}">财经</a></li>
+        <li><a href="{{ url_for('section', name='tech') }}" class="{% if active_nav == 'tech' %}active{% endif %}">科技</a></li>
+        <li><a href="{{ url_for('section', name='ent') }}" class="{% if active_nav == 'ent' %}active{% endif %}">娱乐</a></li>
+        <li><a href="{{ url_for('section', name='culture') }}" class="{% if active_nav == 'culture' %}active{% endif %}">文化</a></li>
+        <li><a href="{{ url_for('section', name='live') }}" class="{% if active_nav == 'live' %}active{% endif %}">直播</a></li>
+        <li><a href="{{ url_for('section', name='edu') }}" class="{% if active_nav == 'edu' %}active{% endif %}">教育</a></li>
+        <li><a href="{{ url_for('section', name='house') }}" class="{% if active_nav == 'house' %}active{% endif %}">房产</a></li>
+        <li><a href="{{ url_for('section', name='home') }}" class="{% if active_nav == 'home_living' %}active{% endif %}">家居</a></li>
+        <li><a href="{{ url_for('section', name='auto') }}" class="{% if active_nav == 'auto' %}active{% endif %}">汽车</a></li>
+        <li><a href="{{ url_for('section', name='health') }}" class="{% if active_nav == 'health' %}active{% endif %}">健康</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  {% block sub_nav %}{% endblock %}
+
+  <!-- ====== PAGE CONTENT ====== -->
+  {% block content %}{% endblock %}
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-logo">网易</div>
+      <div class="footer-links">
+        <a href="#">关于网易</a>
+        <a href="#">客户服务</a>
+        <a href="#">隐私政策</a>
+        <a href="#">广告服务</a>
+        <a href="#">网站地图</a>
+        <a href="#">意见反馈</a>
+        <a href="#">联系我们</a>
+        <a href="#">招聘信息</a>
+        <a href="#">不良信息举报</a>
+      </div>
+      <div class="footer-info">
+        <p>网易公司版权所有 &copy; 1997-2026</p>
+        <p>互联网新闻信息服务许可证编号：1012006016</p>
+        <p>京ICP证000006号 | 京公网安备11010002000008号</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====== BACK TO TOP ====== -->
+  <div class="back-to-top" id="backToTop" title="回到顶部">&#9650;</div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

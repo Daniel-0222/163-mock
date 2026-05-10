@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} - 网易新闻{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="{{ url_for('index') }}">网易首页</a>
+      <span class="sep">&gt;</span>
+      <a href="#">网易号</a>
+      <span class="sep">&gt;</span>
+      <span>正文</span>
+    </div>
+
+    <!-- Search Bar (article page top) -->
+    <div style="margin-bottom: 20px;">
+      <form class="header-search" action="{{ url_for('search') }}" method="get" style="justify-content: flex-start;">
+        <input type="text" name="q" placeholder="搜索新闻" style="width: 300px;">
+        <button type="submit">搜索</button>
+      </form>
+    </div>
+
+    <div class="article-wrapper">
+
+      <!-- ====== ARTICLE MAIN ====== -->
+      <div class="article-main">
+
+        <!-- Article Header -->
+        <div class="article-header">
+          <h1>{{ article.title }}</h1>
+          <div class="article-meta">
+            <span class="time">{{ article.time }}</span>
+            <span class="source">{{ article.source }}</span>
+            {% if article.location %}
+            <span>{{ article.location }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Floating Share / Comment Count (left side) -->
+        <div style="float: left; margin-left: -70px; position: sticky; top: 120px; text-align: center; width: 50px;">
+          <div style="margin-bottom: 16px;">
+            <a href="#comments" style="display: block; text-align: center;">
+              <div style="width: 42px; height: 42px; background: #f5f5f5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; font-size: 16px; color: #666;">&#128172;</div>
+              <span style="font-size: 12px; color: #c00; font-weight: 600;">{{ article.comment_count or 0 }}</span>
+            </a>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <div class="share-icon weixin" style="width: 42px; height: 42px; margin: 0 auto;" title="微信分享">微</div>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <div class="share-icon weibo" style="width: 42px; height: 42px; margin: 0 auto;" title="微博分享">博</div>
+          </div>
+          <div>
+            <div class="share-icon qq" style="width: 42px; height: 42px; margin: 0 auto;" title="QQ分享">Q</div>
+          </div>
+        </div>
+
+        <!-- Article Body -->
+        <div class="article-body">
+          {% for block in article.content %}
+            {% if block.type == 'text' %}
+            <p>{{ block.value }}</p>
+            {% elif block.type == 'image' %}
+            <img src="{{ block.value }}" alt="{{ block.caption | default('') }}">
+            {% if block.caption %}
+            <p style="text-align: center; font-size: 12px; color: #999; margin-top: -10px;">{{ block.caption }}</p>
+            {% endif %}
+            {% elif block.type == 'heading' %}
+            <h2>{{ block.value }}</h2>
+            {% elif block.type == 'quote' %}
+            <blockquote>{{ block.value }}</blockquote>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <!-- Tags -->
+        {% if article.tags %}
+        <div class="article-tags">
+          {% for tag in article.tags %}
+          <a href="{{ url_for('search', q=tag) }}" class="tag">{{ tag }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+      </div>
+
+      <!-- ====== ARTICLE SIDEBAR ====== -->
+      <div class="article-sidebar">
+        <div class="floating-sidebar">
+
+          <!-- 往期回顾 -->
+          <div class="sidebar-block">
+            <div class="block-header">
+              <h4>往期回顾</h4>
+              <a href="#" class="more-link">更多 &raquo;</a>
+            </div>
+            <div class="block-body">
+              <ul class="sidebar-hot-list">
+                {% for item in related_articles %}
+                <li>
+                  <a href="{{ url_for('article_detail', article_id=item.id) }}">
+                    {{ item.title }}
+                    <span class="text-sm text-gray" style="display: block; margin-top: 2px;">{{ item.date }}</span>
+                  </a>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+
+          <!-- 热门推荐 -->
+          <div class="sidebar-block">
+            <div class="block-header">
+              <h4>热门推荐</h4>
+            </div>
+            <div class="block-body">
+              <ul class="sidebar-hot-list">
+                {% for item in hot_articles %}
+                <li>
+                  <a href="{{ url_for('article_detail', article_id=item.id) }}">
+                    {% if loop.index <= 3 %}<span class="badge badge-red">{{ loop.index }}</span>{% else %}<span class="badge badge-gray">{{ loop.index }}</span>{% endif %}
+                    {{ item.title }}
+                  </a>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+
+          <!-- Share Bar -->
+          <div class="share-bar">
+            <h5>分享至</h5>
+            <div class="share-icons">
+              <div class="share-icon weixin" title="微信">微</div>
+              <div class="share-icon weibo" title="微博">博</div>
+              <div class="share-icon qq" title="QQ">Q</div>
+              <div class="share-icon link" title="复制链接">链</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ====== COMMENT SECTION ====== -->
+    <div class="comment-section" id="comments">
+      <h3>网友评论 <span class="comment-count">({{ comments | length }} 条)</span></h3>
+
+      <!-- Comment Form -->
+      <div class="comment-form">
+        <textarea placeholder="说说你的看法..."></textarea>
+        <div class="comment-form-actions">
+          <span class="char-count">0/500</span>
+          <button class="btn-submit" disabled>发表评论</button>
+        </div>
+      </div>
+
+      <!-- Comment List -->
+      {% if comments %}
+      <ul class="comment-list">
+        {% for comment in comments %}
+        <li class="comment-item">
+          <div class="comment-user">
+            <div class="comment-avatar">
+              {% if comment.avatar %}
+              <img src="{{ comment.avatar }}" alt="{{ comment.username }}">
+              {% else %}
+              {{ comment.username[0] }}
+              {% endif %}
+            </div>
+            <span class="comment-name">{{ comment.username }}</span>
+            <span class="comment-time">{{ comment.time }}</span>
+          </div>
+          <div class="comment-text">{{ comment.content }}</div>
+          <div class="comment-actions">
+            <a href="#">&#128077; 赞 <span class="like-count">({{ comment.likes or 0 }})</span></a>
+            <a href="#">回复</a>
+            <a href="#">举报</a>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="comments-empty">
+        <p>暂无评论，快来抢沙发吧！</p>
+      </div>
+      {% endif %}
+
+      <!-- Load More Comments -->
+      {% if comments | length >= 10 %}
+      <div class="load-more">
+        <button>查看更多评论</button>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
